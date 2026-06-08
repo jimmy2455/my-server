@@ -3,35 +3,156 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Modern Navigation Page</title>
+  <title>聯絡表單</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="navbar">
-    <nav class="nav-inner" aria-label="Primary navigation">
-      <a class="brand" href="#home">Brand Studio</a>
-      <ul class="nav-links">
-        <li><a href="#home">Home</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-  </header>
+  <main class="app-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Contact Form</p>
+      <h1 id="page-title">聯絡我們</h1>
+      <p>留下你的姓名、email 和訊息內容，我們會盡快回覆。</p>
+    </section>
 
-  <main id="home">
-    <section class="hero">
-      <p class="eyebrow">Clean Modern Layout</p>
-      <h1>打造簡潔、清楚、現代感的網站首頁</h1>
-      <p>
-        這是一個單頁 HTML 範例，包含固定在頂部的導覽列、清爽留白、
-        柔和色彩與響應式版面，適合做為小型網站或作品頁的起點。
-      </p>
-      <a class="cta" href="#contact">Contact Us</a>
+    <section class="form-panel" aria-label="聯絡表單">
+      <form id="contact-form" class="contact-form" novalidate>
+        <div class="field-group">
+          <label for="name">姓名</label>
+          <input id="name" name="name" type="text" placeholder="請輸入姓名" autocomplete="name" aria-describedby="name-error" required>
+          <span id="name-error" class="field-error" aria-live="polite"></span>
+        </div>
+
+        <div class="field-group">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="name@example.com" autocomplete="email" aria-describedby="email-error" required>
+          <span id="email-error" class="field-error" aria-live="polite"></span>
+        </div>
+
+        <div class="field-group full-width">
+          <label for="message">訊息內容</label>
+          <textarea id="message" name="message" rows="6" placeholder="請輸入你想詢問的內容" required></textarea>
+        </div>
+
+        <button type="submit">送出訊息</button>
+        <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="bookmark-panel" aria-labelledby="bookmark-title">
+      <div class="bookmark-header">
+        <div>
+          <p class="eyebrow">Bookmarks</p>
+          <h2 id="bookmark-title">常用書籤</h2>
+        </div>
+
+        <label class="search-field" for="bookmark-search">
+          <span>搜尋書籤</span>
+          <input id="bookmark-search" type="search" placeholder="輸入標題關鍵字" autocomplete="off">
+        </label>
+      </div>
+
+      <ul id="bookmark-list" class="bookmark-list">
+        <li class="bookmark-item" data-title="MDN Web Docs">
+          <a href="https://developer.mozilla.org/" target="_blank" rel="noopener">MDN Web Docs</a>
+          <p>Web 技術文件與範例。</p>
+        </li>
+        <li class="bookmark-item" data-title="Can I use">
+          <a href="https://caniuse.com/" target="_blank" rel="noopener">Can I use</a>
+          <p>查詢瀏覽器支援度。</p>
+        </li>
+        <li class="bookmark-item" data-title="GitHub">
+          <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+          <p>程式碼託管與協作平台。</p>
+        </li>
+        <li class="bookmark-item" data-title="Stack Overflow">
+          <a href="https://stackoverflow.com/" target="_blank" rel="noopener">Stack Overflow</a>
+          <p>開發問題與解答社群。</p>
+        </li>
+      </ul>
+
+      <p id="bookmark-empty" class="bookmark-empty" hidden>找不到符合標題的書籤。</p>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <p>&copy; 2026 Brand Studio. <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a></p>
-  </footer>
+  <script>
+    const form = document.querySelector("#contact-form");
+    const nameInput = document.querySelector("#name");
+    const emailInput = document.querySelector("#email");
+    const nameError = document.querySelector("#name-error");
+    const emailError = document.querySelector("#email-error");
+    const status = document.querySelector("#form-status");
+    const bookmarkSearch = document.querySelector("#bookmark-search");
+    const bookmarkItems = Array.from(document.querySelectorAll(".bookmark-item"));
+    const bookmarkEmpty = document.querySelector("#bookmark-empty");
+
+    function setFieldError(input, errorElement, message) {
+      errorElement.textContent = message;
+      input.classList.toggle("is-invalid", Boolean(message));
+      input.setAttribute("aria-invalid", String(Boolean(message)));
+    }
+
+    function validateName() {
+      const isValid = nameInput.value.trim().length > 0;
+      setFieldError(nameInput, nameError, isValid ? "" : "請輸入姓名。");
+      return isValid;
+    }
+
+    function validateEmail() {
+      const value = emailInput.value.trim();
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!value) {
+        setFieldError(emailInput, emailError, "請輸入 email。");
+        return false;
+      }
+
+      if (!emailPattern.test(value)) {
+        setFieldError(emailInput, emailError, "請輸入有效的 email 格式。");
+        return false;
+      }
+
+      setFieldError(emailInput, emailError, "");
+      return true;
+    }
+
+    nameInput.addEventListener("input", validateName);
+    emailInput.addEventListener("input", validateEmail);
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      status.textContent = "";
+
+      const isNameValid = validateName();
+      const isEmailValid = validateEmail();
+
+      if (!isNameValid || !isEmailValid) {
+        (isNameValid ? emailInput : nameInput).focus();
+        return;
+      }
+
+      status.textContent = "訊息已送出，謝謝你的聯絡。";
+      form.reset();
+      setFieldError(nameInput, nameError, "");
+      setFieldError(emailInput, emailError, "");
+      nameInput.focus();
+    });
+
+    bookmarkSearch.addEventListener("input", () => {
+      const keyword = bookmarkSearch.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      bookmarkItems.forEach((item) => {
+        const title = item.dataset.title.toLowerCase();
+        const isVisible = title.includes(keyword);
+
+        item.hidden = !isVisible;
+        if (isVisible) {
+          visibleCount += 1;
+        }
+      });
+
+      bookmarkEmpty.hidden = visibleCount > 0;
+    });
+  </script>
 </body>
 </html>
